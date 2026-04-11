@@ -4,6 +4,7 @@ import {
   Bell,
   Settings,
   BookOpen,
+  Brain,
 } from "lucide-react";
 import "./Sidebar.css";
 import logo from "../../assets/aquamonitor_logo.png";
@@ -42,6 +43,14 @@ export default function Sidebar({ setPage, activePage }) {
           >
             <BarChart2 size={18} />
             Analytics
+          </div>
+
+          <div
+            className={`menu-item ${activePage === "ai" ? "active" : ""}`}
+            onClick={() => setPage("ai")}
+          >
+            <Brain size={18} />
+            AI Insights
           </div>
 
           <div

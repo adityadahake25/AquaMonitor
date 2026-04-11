@@ -7,6 +7,8 @@ import DashboardExtra from "./components/DashboardExtra/DashboardExtra";
 import AISuggestions from "./components/AISuggestions/AISuggestions";
 import Analytics from "./page/Analytics/Analytics";
 import FarmerSupport from "./page/FarmerSupport/FarmerSupport";
+import AIInsights from "./page/AIInsights/AIInsights";
+import SchemeDetails from "./page/SchemeDetails/SchemeDetails"; // ✅ NEW
 
 import "./App.css";
 
@@ -16,7 +18,9 @@ import { ref, onValue } from "firebase/database";
 export default function App() {
   const [latest, setLatest] = useState({});
   const [chartData, setChartData] = useState([]);
-  const [page, setPage] = useState("dashboard"); // ✅ PAGE STATE
+  const [page, setPage] = useState("dashboard");
+
+  const [selectedScheme, setSelectedScheme] = useState(null); // ✅ NEW
 
   const calculateWQI = (temp, ph, turbidity) => {
     return Math.round((temp + ph * 10 + turbidity / 2) / 3);
@@ -53,11 +57,10 @@ export default function App() {
 
   return (
     <div className="container">
-      {/* ✅ PASS PAGE CONTROL */}
       <Sidebar setPage={setPage} activePage={page} />
 
       <div className="main">
-        {/* 🔥 CONDITIONAL RENDERING */}
+        {/* DASHBOARD */}
         {page === "dashboard" && (
           <>
             <div className="header">
@@ -75,7 +78,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* CARDS */}
             <div className="cards">
               <Card
                 title="Temperature"
@@ -100,19 +102,34 @@ export default function App() {
               />
             </div>
 
-            {/* CHART */}
             <div className="main-charts">
               <Chart chartData={chartData} type="combined" />
             </div>
 
-            {/* EXTRA */}
             <DashboardExtra />
           </>
         )}
 
-        {/* ✅ ANALYTICS PAGE */}
+        {/* ANALYTICS */}
         {page === "analytics" && <Analytics />}
-        {page === "support" && <FarmerSupport />}
+
+        {/* FARMER SUPPORT (UPDATED) */}
+        {page === "support" && (
+          <FarmerSupport
+            setPage={setPage} // ✅ NEW
+            setSelectedScheme={setSelectedScheme} // ✅ NEW
+          />
+        )}
+
+        {/* AI INSIGHTS */}
+        {page === "ai" && (
+          <AIInsights latest={latest} chartData={chartData} wqi={wqi} />
+        )}
+
+        {/* ✅ SCHEME DETAILS PAGE */}
+        {page === "schemeDetails" && selectedScheme && (
+          <SchemeDetails scheme={selectedScheme} setPage={setPage} />
+        )}
       </div>
     </div>
   );
