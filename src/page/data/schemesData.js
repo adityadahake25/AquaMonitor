@@ -80,7 +80,7 @@ export const schemes = [
 
     apply: "Apply through any bank branch.",
 
-    link: "https://pmkisan.gov.in/",
+    link: "https://www.jansamarth.in/kisan-credit-card-fisheries-scheme",
 
     eligibility:
       "Fish farmers, farmers, SHGs, Joint Liability Groups (JLGs), fisheries workers.",
