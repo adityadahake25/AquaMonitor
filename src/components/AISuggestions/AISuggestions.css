@@ -1,0 +1,127 @@
+.ai-container {
+  background: #f9fafb;
+  padding: 25px;
+  border-radius: 20px;
+}
+
+/* HEADER */
+.ai-header h2 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.ai-header p {
+  margin-top: 6px;
+  font-size: 14px;
+  color: #6b7280;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.divider-main {
+  height: 1px;
+  background: #e5e7eb;
+  margin: 15px 0 25px;
+}
+
+/* GRID */
+.ai-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+/* CARD */
+.ai-card {
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 18px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+/* TOP */
+.card-top {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.card-top h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.value {
+  font-size: 13px;
+  color: #374151;
+  margin-top: 2px;
+}
+
+/* DIVIDER */
+.divider {
+  height: 1px;
+  background: #e5e7eb;
+  margin: 10px 0;
+}
+
+/* DESC */
+.desc {
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+/* ACTION */
+.action {
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+/* TIP */
+.tip {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+/* COLORS */
+
+/* 🔴 */
+.ai-card.danger h3 {
+  color: #dc2626;
+}
+.ai-card.danger .action {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* 🟡 */
+.ai-card.warning h3 {
+  color: #d97706;
+}
+.ai-card.warning .action {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+/* 🟢 */
+.ai-card.good {
+  border: 2px solid #22c55e;
+}
+.ai-card.good h3 {
+  color: #16a34a;
+}
+.ai-card.good .action {
+  background: #dcfce7;
+  color: #166534;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .ai-grid {
+    grid-template-columns: 1fr;
+  }
+}

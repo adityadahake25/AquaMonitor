@@ -1,0 +1,147 @@
+.analytics-page {
+  padding: 24px;
+}
+
+/* HEADER */
+.analytics-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+/* 🔥 HEADER RIGHT SIDE (FILTER + BUTTON) */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* TITLE */
+.analytics-header h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.analytics-header p {
+  font-size: 13px;
+  color: #6b7280;
+  margin-top: 3px;
+}
+
+/* FILTER (MODERN PILLS) */
+.filters {
+  display: flex;
+  gap: 6px;
+  background: #f1f5f9;
+  padding: 5px;
+  border-radius: 12px;
+}
+
+.filters button {
+  border: none;
+  padding: 7px 14px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 12px;
+  border-radius: 8px;
+  transition: 0.2s ease;
+}
+
+.filters button:hover {
+  background: #e2e8f0;
+}
+
+.filters .active {
+  background: white;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  font-weight: 600;
+}
+
+/* 🔥 DOWNLOAD BUTTON */
+.download-btn {
+  background: linear-gradient(135deg, #0ea5e9, #0284c7);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: 0.25s ease;
+  white-space: nowrap;
+}
+
+.download-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(14, 165, 233, 0.3);
+}
+
+/* 🔥 UNIFIED CARD */
+.analytics-card {
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 18px;
+  border: 1px solid #eef2f7;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.04);
+
+  margin-top: 20px;
+  transition: 0.25s ease;
+}
+
+.analytics-card:hover {
+  transform: translateY(-2px);
+}
+
+/* HEADER INSIDE CARD */
+.card-header {
+  margin-bottom: 12px;
+}
+
+.card-header h3,
+.card-header h4 {
+  margin: 0;
+  font-weight: 600;
+}
+
+.card-header p {
+  font-size: 12px;
+  color: #6b7280;
+  margin-top: 4px;
+}
+
+/* CHART WRAPPER */
+.chart-wrapper {
+  height: 340px;
+  width: 100%;
+}
+
+/* BOTTOM GRID */
+.analytics-bottom {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+/* 🔥 EXPORT AREA FIX (IMPORTANT FOR PDF) */
+.analytics-page * {
+  box-sizing: border-box;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .analytics-bottom {
+    grid-template-columns: 1fr;
+  }
+
+  .analytics-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

@@ -1,0 +1,65 @@
+.card {
+  background: #ffffff; /* ✅ pure white */
+  border-radius: 16px;
+  padding: 18px;
+  border: 1px solid #e5e7eb;
+
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+  transition: 0.25s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+}
+
+/* HEADER */
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ICON */
+.icon {
+  padding: 10px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* TITLE */
+.card-title {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+/* VALUE */
+.card-value {
+  font-size: 26px;
+  font-weight: 700;
+  margin: 10px 0;
+}
+
+.card-value span {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+/* DOT */
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* MINI GRAPH */
+.mini-chart {
+  height: 70px;
+}

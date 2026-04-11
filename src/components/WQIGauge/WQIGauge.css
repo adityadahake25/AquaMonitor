@@ -1,0 +1,37 @@
+.gauge-container {
+  background: #ffffff; /* ✅ clean white */
+  border-radius: 18px;
+  padding: 30px;
+  text-align: center;
+
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+}
+
+.gauge-wrapper {
+  width: 160px;
+  margin: auto;
+}
+
+.gauge-text h2 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.gauge-text span {
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.gauge-title {
+  margin-top: 15px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.gauge-sub {
+  margin-top: 6px;
+  color: #6b7280;
+  font-size: 14px;
+}
