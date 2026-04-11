@@ -17,6 +17,7 @@ export const generatePDFReport = async ({
   exportRef,
 }) => {
   const pdf = new jsPDF("p", "mm", "a4");
+  const pageHeight = pdf.internal.pageSize.height;
 
   const today = new Date().toLocaleString();
 
@@ -49,7 +50,7 @@ export const generatePDFReport = async ({
     return [label, t, p, turb, wqi, status];
   });
 
-  // 🔷 TABLE
+  // 🔷 TABLE (AUTO PAGE BREAK FIXED)
   autoTable(pdf, {
     startY: 45,
     head: [["Day", "Temp", "pH", "Turbidity", "WQI", "Status"]],
@@ -57,7 +58,8 @@ export const generatePDFReport = async ({
     theme: "grid",
     styles: {
       halign: "center",
-      fontSize: 10,
+      fontSize: 9,
+      cellPadding: 2,
     },
     headStyles: {
       fillColor: [14, 165, 233],
@@ -75,12 +77,19 @@ export const generatePDFReport = async ({
         else data.cell.styles.textColor = [239, 68, 68];
       }
     },
+    margin: { top: 45 },
   });
 
   // 🔷 SUMMARY
   const avg = (arr) => (arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(2);
 
-  let y = pdf.lastAutoTable.finalY + 10;
+  let y = pdf.lastAutoTable.finalY + 8;
+
+  // IF NO SPACE → NEW PAGE
+  if (y > pageHeight - 40) {
+    pdf.addPage();
+    y = 20;
+  }
 
   pdf.setFontSize(12);
   pdf.setTextColor(14, 165, 233);
@@ -92,20 +101,39 @@ export const generatePDFReport = async ({
   pdf.setFontSize(10);
   pdf.text(`Avg Temp: ${avg(temp)} °C`, 14, y);
   y += 5;
-  pdf.text(`Avg Turbidity: ${avg(turbidity)}`, 14, y);
+  pdf.text(`Avg Turbidity: ${avg(turbidity)} NTU`, 14, y);
+  y += 5;
+  pdf.text(`Avg pH: ${avg(ph)}`, 14, y);
 
-  // 🔷 GRAPH
+  y += 10;
+
+  // 🔷 GRAPH (FIXED PROPER RATIO)
   const canvas = await html2canvas(exportRef.current, {
     scale: 2,
+    useCORS: true,
     backgroundColor: "#ffffff",
   });
 
   const img = canvas.toDataURL("image/png");
 
-  pdf.addPage();
-  pdf.setFontSize(12);
-  pdf.text("Graphical Analysis", 14, 15);
-  pdf.addImage(img, "PNG", 10, 25, 180, 100);
+  // 📐 Maintain aspect ratio
+  const imgWidth = 180;
+  const imgHeight = (canvas.height * imgWidth) / canvas.width;
 
+  // IF NOT FIT → NEW PAGE
+  if (y + imgHeight > pageHeight - 10) {
+    pdf.addPage();
+    y = 20;
+  }
+
+  pdf.setFontSize(12);
+  pdf.setTextColor(0, 0, 0);
+  pdf.text("Graphical Analysis", 14, y);
+
+  y += 5;
+
+  pdf.addImage(img, "PNG", 10, y, imgWidth, imgHeight);
+
+  // 🔷 SAVE
   pdf.save(`AquaMonitor_Report_${range}D.pdf`);
 };

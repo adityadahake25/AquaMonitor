@@ -28,7 +28,6 @@ export default function Analytics() {
   const [range, setRange] = useState(7);
   const exportRef = useRef();
 
-  // 🔥 DATA
   const generateData = (days) => {
     const labels = Array.from({ length: days }, (_, i) => `D${i + 1}`);
 
@@ -43,10 +42,34 @@ export default function Analytics() {
 
   const { labels, temp, turbidity, ph } = generateData(range);
 
-  // 🔥 WQI (FOR UI CHART ONLY)
   const calculateWQI = (t, p, turb) => Math.round((t + p * 10 + turb / 2) / 3);
 
-  // 🔥 GRADIENT
+  const wqiValues = labels.map((_, i) =>
+    calculateWQI(temp[i], ph[i], turbidity[i]),
+  );
+
+  const avg = (arr) => (arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1);
+
+  const avgTemp = avg(temp);
+  const avgPh = avg(ph);
+  const avgTurb = avg(turbidity);
+  const avgWQI = avg(wqiValues);
+
+  const getStatus = () => {
+    if (avgWQI >= 75) return { text: "GOOD", color: "#22c55e" };
+    if (avgWQI >= 50) return { text: "MODERATE", color: "#facc15" };
+    return { text: "POOR", color: "#ef4444" };
+  };
+
+  const getSuggestion = () => {
+    if (avgWQI >= 75)
+      return "Maintain feeding and aeration levels for optimal growth.";
+    if (avgWQI >= 50) return "Monitor water closely and reduce feed slightly.";
+    return "Take immediate action: improve filtration and adjust water quality.";
+  };
+
+  const status = getStatus();
+
   const createGradient = (ctx, color) => {
     const gradient = ctx.createLinearGradient(0, 0, 0, 300);
     gradient.addColorStop(0, color + "30");
@@ -54,7 +77,32 @@ export default function Analytics() {
     return gradient;
   };
 
-  // 🔥 LINE DATA
+  const createBarGradient = (ctx, color) => {
+    const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+    gradient.addColorStop(0, color);
+    gradient.addColorStop(1, color + "40");
+    return gradient;
+  };
+
+  const commonOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { position: "top" } },
+  };
+
+  const barStyle = (label, color, data) => ({
+    labels,
+    datasets: [
+      {
+        label,
+        data,
+        backgroundColor: (ctx) => createBarGradient(ctx.chart.ctx, color),
+        borderRadius: 10,
+        borderSkipped: false,
+      },
+    ],
+  });
+
   const lineData = {
     labels,
     datasets: [
@@ -76,43 +124,18 @@ export default function Analytics() {
         tension: 0.4,
         pointRadius: 0,
       },
-    ],
-  };
-
-  const commonOptions = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: { legend: { position: "top" } },
-  };
-
-  // 🔥 BAR DATA
-  const barData = {
-    labels,
-    datasets: [
       {
-        label: "Temperature",
-        data: temp,
-        backgroundColor: "#0ea5e9",
+        label: "pH",
+        data: ph,
+        borderColor: "#22c55e",
+        backgroundColor: (ctx) => createGradient(ctx.chart.ctx, "#22c55e"),
+        fill: true,
+        tension: 0.4,
+        pointRadius: 0,
       },
     ],
   };
 
-  const wqiValues = labels.map((_, i) =>
-    calculateWQI(temp[i], ph[i], turbidity[i]),
-  );
-
-  const wqiChart = {
-    labels,
-    datasets: [
-      {
-        label: "WQI",
-        data: wqiValues,
-        backgroundColor: "#10b981",
-      },
-    ],
-  };
-
-  // ✅ CLEAN HANDLER (ONLY CALL FUNCTION)
   const handleDownloadPDF = () => {
     generatePDFReport({
       labels,
@@ -152,8 +175,8 @@ export default function Analytics() {
         </div>
       </div>
 
-      {/* EXPORT AREA */}
       <div ref={exportRef}>
+        {/* LINE */}
         <div className="analytics-card">
           <h3>Sensor Trends</h3>
           <div className="chart-wrapper">
@@ -161,18 +184,89 @@ export default function Analytics() {
           </div>
         </div>
 
+        {/* WQI + INSIGHT */}
+        <div className="wqi-section">
+          <div className="analytics-card wqi-card">
+            <h3>Water Quality Index</h3>
+            <div className="chart-wrapper">
+              <Bar
+                data={barStyle("WQI", "#10b981", wqiValues)}
+                options={commonOptions}
+              />
+            </div>
+          </div>
+
+          <div className="analytics-card insight-card">
+            {/* HEADER */}
+            <div className="insight-header">
+              <h3>Smart Insight</h3>
+
+              <span
+                className="status-badge"
+                style={{
+                  background: status.color + "20",
+                  color: status.color,
+                }}
+              >
+                {status.text}
+              </span>
+            </div>
+
+            {/* BIG VALUE */}
+            <div className="insight-main">
+              <h2 className="gradient-text">{avgWQI}</h2>
+              <p>Average WQI Score</p>
+            </div>
+
+            {/* STATS */}
+            <div className="insight-grid">
+              <div className="stat-box">
+                🌡
+                <p>Temp</p>
+                <strong>{avgTemp}°C</strong>
+              </div>
+
+              <div className="stat-box">
+                💧
+                <p>pH</p>
+                <strong>{avgPh}</strong>
+              </div>
+
+              <div className="stat-box">
+                🌊
+                <p>Turbidity</p>
+                <strong>{avgTurb} NTU</strong>
+              </div>
+            </div>
+
+            {/* TIP */}
+            <div className="tip">💡 {getSuggestion()}</div>
+          </div>
+        </div>
+
+        {/* 3 CARDS */}
         <div className="analytics-bottom">
           <div className="analytics-card">
             <h4>Temperature</h4>
+            <p className="sub-text">Last {range} days trend</p>
             <div className="chart-wrapper">
-              <Bar data={barData} options={commonOptions} />
+              <Bar data={barStyle("Temp", "#0ea5e9", temp)} />
             </div>
           </div>
 
           <div className="analytics-card">
-            <h4>WQI</h4>
+            <h4>Turbidity</h4>
+            <p className="sub-text">Last {range} days trend</p>
             <div className="chart-wrapper">
-              <Bar data={wqiChart} options={commonOptions} />
+              <Bar data={barStyle("Turbidity", "#8b5cf6", turbidity)} />
+            </div>
+          </div>
+
+          <div className="analytics-card">
+            <h4>pH</h4>
+            <p className="sub-text">Last {range} days trend</p>
+            <div className="chart-wrapper">
+              <Bar data={barStyle("pH", "#22c55e", ph)} />
             </div>
           </div>
         </div>
