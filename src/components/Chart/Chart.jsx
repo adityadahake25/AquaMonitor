@@ -6,7 +6,6 @@ import {
   PointElement,
   Legend,
   Tooltip,
-  Filler,
 } from "chart.js";
 
 import { Line } from "react-chartjs-2";
@@ -19,7 +18,6 @@ ChartJS.register(
   PointElement,
   Legend,
   Tooltip,
-  Filler,
 );
 
 export default function ChartComponent({ chartData, type }) {
@@ -27,46 +25,56 @@ export default function ChartComponent({ chartData, type }) {
     return <div className="chart-box">No Data</div>;
   }
 
-  const labels = chartData.map((d) => `T${d.time}`);
+  const labels = chartData.map((_, i) => i);
 
-  /* 🔥 GRADIENT FUNCTION (SAME AS ANALYTICS) */
-  const createGradient = (ctx, color) => {
-    const gradient = ctx.createLinearGradient(0, 0, 0, 300);
-    gradient.addColorStop(0, color + "30"); // strong top
-    gradient.addColorStop(1, color + "05"); // fade bottom
-    return gradient;
+  const tempValues = chartData.map((d) => d.temp);
+  const phValues = chartData.map((d) => d.ph);
+  const turbValues = chartData.map((d) => d.turbidity);
+
+  const getRange = (arr, padding = 1) => {
+    const min = Math.min(...arr);
+    const max = Math.max(...arr);
+    return [min - padding, max + padding];
   };
-
-  const baseDataset = (label, data, color) => ({
-    label,
-    data,
-    borderColor: color,
-    backgroundColor: (ctx) => createGradient(ctx.chart.ctx, color),
-    tension: 0.4,
-    fill: true,
-
-    pointRadius: 0,
-    borderWidth: 2,
-  });
 
   const datasets =
     type === "combined"
       ? [
-          baseDataset(
-            "Temperature",
-            chartData.map((d) => d.temp),
-            "#0ea5e9",
-          ),
-          baseDataset(
-            "pH",
-            chartData.map((d) => d.ph),
-            "#22c55e",
-          ),
-          baseDataset(
-            "Turbidity",
-            chartData.map((d) => d.turbidity),
-            "#f59e0b",
-          ),
+          // 🟠 TURBIDITY (BACKGROUND)
+          {
+            label: "Turbidity",
+            data: turbValues,
+            borderColor: "#f59e0b",
+            borderWidth: 2,
+            tension: 0.4,
+            yAxisID: "yTurb",
+            pointRadius: 0,
+            order: 1,
+          },
+
+          // 🔵 TEMPERATURE (PRIMARY)
+          {
+            label: "Temperature",
+            data: tempValues,
+            borderColor: "#0ea5e9",
+            borderWidth: 3, // 🔥 focus
+            tension: 0.4,
+            yAxisID: "yTemp",
+            pointRadius: 0,
+            order: 2,
+          },
+
+          // 🟢 PH (TOP + SHARP)
+          {
+            label: "pH",
+            data: phValues,
+            borderColor: "#22c55e",
+            borderWidth: 2.5,
+            tension: 0.4,
+            yAxisID: "yPH",
+            pointRadius: 0,
+            order: 3,
+          },
         ]
       : [];
 
@@ -85,8 +93,7 @@ export default function ChartComponent({ chartData, type }) {
       legend: {
         position: "top",
         labels: {
-          boxWidth: 12,
-          padding: 15,
+          usePointStyle: true,
         },
       },
       tooltip: {
@@ -99,13 +106,45 @@ export default function ChartComponent({ chartData, type }) {
     scales: {
       x: {
         grid: { color: "#f1f5f9" },
-        ticks: { color: "#6b7280" },
       },
-      y: {
-        beginAtZero: false,
-        grace: "10%", // 🔥 spacing top
-        grid: { color: "#f1f5f9" },
-        ticks: { color: "#6b7280" },
+
+      /* 🔵 TEMPERATURE (LEFT) */
+      yTemp: {
+        position: "left",
+        min: getRange(tempValues)[0],
+        max: getRange(tempValues)[1],
+        ticks: { color: "#0ea5e9" },
+        title: {
+          display: true,
+          text: "Temp (°C)",
+        },
+      },
+
+      /* 🟠 TURBIDITY (RIGHT) */
+      yTurb: {
+        position: "right",
+        min: 0,
+        max: Math.max(...turbValues) + 50,
+        ticks: { color: "#f59e0b" },
+        grid: { drawOnChartArea: false },
+        title: {
+          display: true,
+          text: "NTU",
+        },
+      },
+
+      /* 🟢 PH (RIGHT OFFSET) */
+      yPH: {
+        position: "right",
+        offset: true,
+        min: getRange(phValues, 0.3)[0],
+        max: getRange(phValues, 0.3)[1],
+        ticks: { color: "#22c55e" },
+        grid: { drawOnChartArea: false },
+        title: {
+          display: true,
+          text: "pH",
+        },
       },
     },
   };

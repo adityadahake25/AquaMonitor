@@ -175,3 +175,42 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* 🔥 SUMMARY BAR */
+.summary-bar {
+  grid-column: span 3;
+  background: linear-gradient(135deg, #eef2ff, #f8fafc);
+  border: 1px solid #e5e7eb;
+  padding: 16px;
+  border-radius: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* STATS */
+.summary-stats {
+  display: flex;
+  gap: 15px;
+  font-size: 14px;
+}
+
+.summary-stats div {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: #ffffff;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+}
+
+/* EMPTY STATE */
+.empty-box {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  color: #6b7280;
+  padding: 10px;
+}

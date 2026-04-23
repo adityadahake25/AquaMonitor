@@ -1,22 +1,17 @@
 // firebase.js
-import { getDatabase } from "firebase/database";
-// Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
+import { getDatabase } from "firebase/database";
 
-// Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey: "AIzaSyCVLJgD5xNnbhuE7L0RZs39uYiaryuf5_I",
-  authDomain: "aquamonitor-6700d.firebaseapp.com",
+  apiKey: "AIzaSyA58x_qafgeeNbxZmQy-foip-c9Zl6hFbs",
+  authDomain: "aquaculture-system-4fc12.firebaseapp.com",
   databaseURL:
-    "https://aquamonitor-6700d-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "aquamonitor-6700d",
-  storageBucket: "aquamonitor-6700d.firebasestorage.app",
-  messagingSenderId: "813305874802",
-  appId: "1:813305874802:web:3f04c32df17be2a853f5eb",
+    "https://aquaculture-system-4fc12-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "aquaculture-system-4fc12",
+  storageBucket: "aquaculture-system-4fc12.firebasestorage.app",
+  messagingSenderId: "965282889588",
+  appId: "1:965282889588:web:e3b70ef9c5304a3e3ff621",
 };
 
-// Initialize Firebase
 const app = initializeApp(firebaseConfig);
 export const db = getDatabase(app);

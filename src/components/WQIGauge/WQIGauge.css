@@ -1,37 +1,62 @@
 .gauge-container {
-  background: #ffffff; /* ✅ clean white */
+  background: #ffffff;
   border-radius: 18px;
-  padding: 30px;
+  padding: 28px;
   text-align: center;
 
   border: 1px solid #e5e7eb;
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+
+  transition: 0.3s;
 }
 
+.gauge-container:hover {
+  transform: translateY(-3px);
+}
+
+/* WRAPPER */
 .gauge-wrapper {
   width: 160px;
   margin: auto;
 }
 
+/* TEXT */
 .gauge-text h2 {
   margin: 0;
-  font-size: 32px;
+  font-size: 34px;
   font-weight: 700;
 }
 
 .gauge-text span {
-  font-size: 14px;
+  font-size: 13px;
   color: #6b7280;
 }
 
+/* TITLE */
 .gauge-title {
-  margin-top: 15px;
+  margin-top: 16px;
   font-size: 20px;
   font-weight: 600;
 }
 
+/* SUBTEXT */
 .gauge-sub {
   margin-top: 6px;
   color: #6b7280;
   font-size: 14px;
+}
+
+/* 🔥 EXTRA BAR */
+.gauge-bar {
+  height: 8px;
+  background: #eef2f7;
+  border-radius: 10px;
+  margin-top: 14px;
+  overflow: hidden;
+}
+
+.gauge-fill {
+  height: 100%;
+  border-radius: 10px;
+  transition: width 0.4s ease;
 }

@@ -1,5 +1,5 @@
 import "./AIInsights.css";
-import { useMemo } from "react";
+import { useMemo, useEffect, useState } from "react";
 import { generateAIInsights } from "../../utils/aiEngine";
 import { generatePredictionData } from "../../utils/predictionEngine";
 
@@ -14,7 +14,6 @@ import {
 } from "recharts";
 
 import {
-  Brain,
   Thermometer,
   Droplets,
   Waves,
@@ -27,65 +26,79 @@ import {
 const calculateWQI = (t, p, turb) => Math.round((t + p * 10 + turb / 2) / 3);
 
 export default function AIInsights({ latest, chartData, wqi }) {
+  const [tick, setTick] = useState(0);
+
+  // 🔄 Force refresh every 5 sec (live time)
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setTick((t) => t + 1);
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, []);
+
   const aiData = useMemo(() => {
     return generateAIInsights(latest, chartData, wqi);
   }, [latest, chartData, wqi]);
 
-  const predictedData = generatePredictionData(chartData, 6);
+  const predictedData = useMemo(() => {
+    return generatePredictionData(chartData, 6);
+  }, [chartData]);
 
   if (!latest || chartData.length === 0) return null;
 
-  // 🔥 REAL DATA
-  const realData = chartData.map((d, i) => ({
-    ...d,
-    time: new Date(Date.now() - (chartData.length - i) * 60000)
-      .toLocaleTimeString()
-      .slice(0, 5),
-    wqi: calculateWQI(d.temp, d.ph, d.turbidity),
-  }));
+  const TIME_STEP = 10 * 60 * 1000;
 
-  // 🔥 FUTURE DATA
-  const futureData = predictedData.map((d, i) => ({
-    ...d,
-    time: new Date(Date.now() + (i + 1) * 60000)
-      .toLocaleTimeString()
-      .slice(0, 5),
-  }));
+  // ✅ REAL CURRENT TIME (NO ROUNDING)
+  const now = Date.now();
+
+  // 📊 REAL DATA (PAST)
+  const realData = chartData.map((d, i) => {
+    const time = new Date(now - (chartData.length - i - 1) * TIME_STEP);
+
+    return {
+      ...d,
+      time: time.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+      wqi: calculateWQI(d.temp, d.ph, d.turbidity),
+    };
+  });
+
+  // 🔮 FUTURE DATA (STARTS FROM CURRENT TIME)
+  const futureData = predictedData.map((d, i) => {
+    const time = new Date(now + (i + 1) * TIME_STEP);
+
+    return {
+      ...d,
+      time: time.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+    };
+  });
 
   const combinedData = [...realData, ...futureData];
 
-  // 🔥 GRAPH
   const renderGraph = (dataKey, color, icon, title) => (
     <div className="graph-card">
       <div className="graph-header">
-        <div className="icon">{icon}</div>
+        {icon}
         <h3>{title}</h3>
       </div>
 
-      <ResponsiveContainer width="100%" height={230}>
+      <ResponsiveContainer width="100%" height={200}>
         <LineChart data={combinedData}>
-          <CartesianGrid stroke="#eef2f7" />
+          <CartesianGrid stroke="#f1f5f9" />
           <XAxis dataKey="time" />
           <YAxis />
-          <Tooltip
-            contentStyle={{
-              borderRadius: "10px",
-              border: "1px solid #e5e7eb",
-            }}
-            formatter={(value, name) => {
-              const labelMap = {
-                temp: "Temperature",
-                ph: "pH",
-                turbidity: "Turbidity",
-                wqi: "WQI",
-              };
-              return [value, labelMap[name] || name];
-            }}
-          />
+          <Tooltip />
           <Line
+            type="monotone"
             dataKey={dataKey}
             stroke={color}
-            strokeWidth={2.5}
+            strokeWidth={2}
             dot={false}
           />
         </LineChart>
@@ -93,110 +106,76 @@ export default function AIInsights({ latest, chartData, wqi }) {
     </div>
   );
 
-  // 🔥 STATUS
   const getStatus = () => {
-    if (wqi >= 75) return { text: "GOOD", color: "#22c55e" };
-    if (wqi >= 50) return { text: "MODERATE", color: "#facc15" };
-    return { text: "POOR", color: "#ef4444" };
+    if (wqi >= 75) return { text: "Good", color: "#22c55e" };
+    if (wqi >= 50) return { text: "Moderate", color: "#facc15" };
+    return { text: "Poor", color: "#ef4444" };
   };
 
   const status = getStatus();
 
   return (
     <div className="ai-page">
-      {/* HEADER */}
       <div className="ai-header">
-        <div>
-          <h2>AI Insights Dashboard</h2>
-          <p>Real-time + predicted water quality trends</p>
-        </div>
+        <h2>AI Water Insights</h2>
+        <p>Real-time monitoring & AI prediction</p>
       </div>
 
       {/* GRAPHS */}
       <div className="graphs-grid">
-        {renderGraph("wqi", "#8b5cf6", <Activity />, "Water Quality Index")}
+        {renderGraph("wqi", "#8b5cf6", <Activity />, "WQI")}
         {renderGraph("temp", "#0ea5e9", <Thermometer />, "Temperature")}
         {renderGraph("turbidity", "#f59e0b", <Waves />, "Turbidity")}
-        {renderGraph("ph", "#22c55e", <Droplets />, "pH Level")}
+        {renderGraph("ph", "#22c55e", <Droplets />, "pH")}
       </div>
 
-      {/* INSIGHTS */}
-      <div className="insights-section">
-        {/* WQI STATUS */}
-        <div className="insight-card main-status">
-          <div className="status-header">
-            <h3>Overall Water Quality</h3>
-            <span
-              className="status-badge"
-              style={{
-                background: status.color + "20",
-                color: status.color,
-              }}
-            >
-              {status.text}
-            </span>
-          </div>
-
-          <h2 className="wqi-value">{wqi}</h2>
-          <p className="sub-text">Current WQI Score</p>
+      {/* DASHBOARD */}
+      <div className="dashboard">
+        <div className="card wqi">
+          <h4>Water Quality Index</h4>
+          <h1>{wqi}</h1>
+          <span style={{ color: status.color }}>{status.text}</span>
         </div>
 
-        {/* RECOMMENDATIONS */}
-        <div className="insight-card recommendation">
+        <div className="card">
           <div className="card-head">
-            <CheckCircle size={20} />
-            <h3>Smart Recommendations</h3>
+            <CheckCircle size={18} />
+            <h4>Recommendations</h4>
           </div>
+          {aiData.messages.map((msg, i) => (
+            <p key={i} className="item">
+              {msg}
+            </p>
+          ))}
+        </div>
 
-          <div className="card-content">
-            {aiData.messages.map((msg, i) => (
-              <p key={i} className="list-item">
-                {msg}
+        <div className="card">
+          <div className="card-head">
+            <AlertTriangle size={18} />
+            <h4>Risks</h4>
+          </div>
+          {aiData.risks.length === 0 ? (
+            <p className="item">No major risks detected</p>
+          ) : (
+            aiData.risks.map((r, i) => (
+              <p key={i} className="item">
+                {r}
               </p>
-            ))}
-          </div>
+            ))
+          )}
         </div>
 
-        {/* RISKS */}
-        <div className="insight-card risk">
+        <div className="card full">
           <div className="card-head">
-            <AlertTriangle size={20} />
-            <h3>Risk Alerts</h3>
+            <Info size={18} />
+            <h4>Key Insights</h4>
           </div>
 
-          <div className="card-content">
-            {aiData.risks.length === 0 ? (
-              <p className="list-item">No major risks detected.</p>
-            ) : (
-              aiData.risks.map((risk, i) => (
-                <p key={i} className="list-item">
-                  {risk}
-                </p>
-              ))
-            )}
-          </div>
-        </div>
-
-        {/* KEY INSIGHTS */}
-        <div className="insight-card info">
-          <div className="card-head">
-            <Info size={20} />
-            <h3>Key Insights</h3>
-          </div>
-
-          <div className="card-content">
-            <p className="list-item">
-              Maintain stable feeding patterns to avoid turbidity spikes.
-            </p>
-            <p className="list-item">
-              Monitor pH regularly to prevent fish stress.
-            </p>
-            <p className="list-item">
-              Ensure proper aeration when temperature increases.
-            </p>
-            <p className="list-item">
-              Improve filtration to maintain water clarity.
-            </p>
+          <div className="insight-grid">
+            <div>🌡 Temperature affects oxygen</div>
+            <div>💧 pH impacts fish health</div>
+            <div>🌊 Turbidity affects clarity</div>
+            <div>⚙ Filtration improves quality</div>
           </div>
         </div>
       </div>

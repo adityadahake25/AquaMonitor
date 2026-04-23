@@ -1,3 +1,4 @@
+import { useState } from "react";
 import "./AISuggestions.css";
 import {
   AlertTriangle,
@@ -5,12 +6,14 @@ import {
   Thermometer,
   Droplets,
   Lightbulb,
+  ChevronDown,
 } from "lucide-react";
 
 export default function AISuggestions({ data }) {
   if (!data) return null;
 
   const { ph, temp, turbidity } = data;
+  const [showMore, setShowMore] = useState(false);
 
   const cards = [];
 
@@ -18,6 +21,7 @@ export default function AISuggestions({ data }) {
   if (ph < 6.5) {
     cards.push({
       type: "danger",
+      priority: 3,
       icon: <AlertTriangle />,
       title: "Low pH Detected",
       value: `pH: ${ph}`,
@@ -31,6 +35,7 @@ export default function AISuggestions({ data }) {
   if (ph > 8.5) {
     cards.push({
       type: "warning",
+      priority: 2,
       icon: <AlertTriangle />,
       title: "High pH Level",
       value: `pH: ${ph}`,
@@ -44,6 +49,7 @@ export default function AISuggestions({ data }) {
   if (temp > 30) {
     cards.push({
       type: "warning",
+      priority: 2,
       icon: <Thermometer />,
       title: "High Temperature",
       value: `Temp: ${temp}°C`,
@@ -57,6 +63,7 @@ export default function AISuggestions({ data }) {
   if (turbidity > 20) {
     cards.push({
       type: "warning",
+      priority: 1,
       icon: <Droplets />,
       title: "High Turbidity",
       value: `Turbidity: ${turbidity} NTU`,
@@ -70,6 +77,7 @@ export default function AISuggestions({ data }) {
   if (cards.length === 0) {
     cards.push({
       type: "good",
+      priority: 0,
       icon: <CheckCircle />,
       title: "All Parameters Optimal",
       value: "",
@@ -78,6 +86,12 @@ export default function AISuggestions({ data }) {
       tip: "Maintain stable environment for fish growth.",
     });
   }
+
+  // 🔥 SORT BY PRIORITY
+  const sorted = cards.sort((a, b) => b.priority - a.priority);
+
+  const mainCards = sorted.slice(0, 2);
+  const extraCards = sorted.slice(2);
 
   return (
     <div className="ai-container">
@@ -92,11 +106,10 @@ export default function AISuggestions({ data }) {
 
       <div className="divider-main"></div>
 
-      {/* GRID */}
+      {/* MAIN GRID */}
       <div className="ai-grid">
-        {cards.map((c, i) => (
+        {mainCards.map((c, i) => (
           <div key={i} className={`ai-card ${c.type}`}>
-            {/* HEADER */}
             <div className="card-top">
               <div className="icon">{c.icon}</div>
               <div>
@@ -107,19 +120,37 @@ export default function AISuggestions({ data }) {
 
             <div className="divider"></div>
 
-            {/* DESC */}
             <p className="desc">{c.desc}</p>
 
-            {/* ACTION */}
             <div className="action">
               <strong>Suggested Action:</strong> {c.action}
             </div>
 
-            {/* TIP */}
             <div className="tip">💡 Tip: {c.tip}</div>
           </div>
         ))}
       </div>
+
+      {/* MORE SECTION */}
+      {extraCards.length > 0 && (
+        <div className="more-section">
+          <button onClick={() => setShowMore(!showMore)}>
+            {showMore ? "Hide Details" : "View More Insights"}
+            <ChevronDown size={16} />
+          </button>
+
+          {showMore && (
+            <div className="extra-list">
+              {extraCards.map((c, i) => (
+                <div key={i} className="extra-item">
+                  {c.icon}
+                  <span>{c.title}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
