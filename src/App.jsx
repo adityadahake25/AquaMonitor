@@ -5,62 +5,97 @@ import Chart from "./components/Chart/Chart";
 import WQIGauge from "./components/WQIGauge/WQIGauge";
 import DashboardExtra from "./components/DashboardExtra/DashboardExtra";
 import AISuggestions from "./components/AISuggestions/AISuggestions";
+
 import Analytics from "./page/Analytics/Analytics";
 import FarmerSupport from "./page/FarmerSupport/FarmerSupport";
 import AIInsights from "./page/AIInsights/AIInsights";
-import SchemeDetails from "./page/SchemeDetails/SchemeDetails"; // ✅ NEW
+import SchemeDetails from "./page/SchemeDetails/SchemeDetails";
+import Alerts from "./page/Alerts/Alerts";
+import Settings from "./page/Settings/Settings"; // ✅ ADDED
 
 import "./App.css";
 
 import { db } from "./firebase";
-import { ref, onValue } from "firebase/database";
+import { ref, onChildAdded, query, limitToLast } from "firebase/database";
+
+/* 🔥 WQI */
+const calculateWQI = (temp, ph, turbidity) => {
+  const tempScore = Math.max(0, 100 - Math.abs(temp - 27) * 5);
+  const phScore = Math.max(0, 100 - Math.abs(ph - 7.5) * 20);
+  const turbScore = Math.max(0, 100 - turbidity * 2);
+
+  return Math.round(tempScore * 0.3 + phScore * 0.3 + turbScore * 0.4);
+};
+
+/* 🔥 SENSOR VALIDATION */
+const sanitize = (data) => {
+  return {
+    temp: data.temp >= 0 && data.temp <= 50 ? data.temp : 0,
+    turbidity:
+      data.turbidity >= 0 && data.turbidity <= 1000 ? data.turbidity : 0,
+    ph: data.ph >= 0 && data.ph <= 14 ? data.ph : 7,
+    time: data.time,
+  };
+};
 
 export default function App() {
-  const [latest, setLatest] = useState({});
+  const [latest, setLatest] = useState(null);
   const [chartData, setChartData] = useState([]);
   const [page, setPage] = useState("dashboard");
-
-  const [selectedScheme, setSelectedScheme] = useState(null); // ✅ NEW
-
-  const calculateWQI = (temp, ph, turbidity) => {
-    return Math.round((temp + ph * 10 + turbidity / 2) / 3);
-  };
+  const [selectedScheme, setSelectedScheme] = useState(null);
 
   useEffect(() => {
-    const dataRef = ref(db, "aquaculture/data");
+    const dataQuery = query(ref(db, "aquaculture/data"), limitToLast(50));
 
-    const unsubscribe = onValue(dataRef, (snapshot) => {
-      const data = snapshot.val();
-      if (!data) return;
+    const unsubscribe = onChildAdded(dataQuery, (snapshot) => {
+      const item = snapshot.val();
+      if (!item) return;
 
-      const values = Object.values(data).sort((a, b) => a.time - b.time);
-
-      const formatted = values.map((item) => ({
+      const raw = {
         temp: Number(item.temperature ?? 0),
         turbidity: Number(item.turbidity ?? 0),
         ph: Number(item.ph ?? 7),
-        time: item.time ?? 0,
-      }));
+        time: Number(item.time ?? Date.now()),
+      };
 
-      setChartData(formatted);
-      setLatest(formatted[formatted.length - 1] || {});
+      const newData = sanitize(raw);
+
+      setChartData((prev) => {
+        const updated = [...prev, newData];
+        if (updated.length > 50) updated.shift();
+        return updated;
+      });
+
+      setLatest(newData);
     });
 
     return () => unsubscribe();
   }, []);
 
+  const displayData = latest;
+
   const wqi = calculateWQI(
-    latest.temp || 0,
-    latest.ph || 7,
-    latest.turbidity || 0,
+    displayData?.temp ?? 0,
+    displayData?.ph ?? 7,
+    displayData?.turbidity ?? 0,
   );
 
   return (
     <div className="container">
-      <Sidebar setPage={setPage} activePage={page} />
+      <Sidebar
+        setPage={setPage}
+        activePage={page}
+        alertCount={
+          displayData
+            ? (displayData.temp > 30 ? 1 : 0) +
+              (displayData.turbidity > 20 ? 1 : 0) +
+              (displayData.ph < 6.5 || displayData.ph > 8.5 ? 1 : 0)
+            : 0
+        }
+      />
 
       <div className="main">
-        {/* DASHBOARD */}
+        {/* ================= DASHBOARD ================= */}
         {page === "dashboard" && (
           <>
             <div className="header">
@@ -74,28 +109,30 @@ export default function App() {
               </div>
 
               <div className="right">
-                <AISuggestions data={latest} />
+                <AISuggestions data={displayData} />
               </div>
             </div>
 
             <div className="cards">
               <Card
                 title="Temperature"
-                value={latest.temp}
+                value={displayData?.temp?.toFixed(2) ?? "--"}
                 unit="°C"
                 dataKey="temp"
                 chartData={chartData}
               />
+
               <Card
                 title="Turbidity"
-                value={latest.turbidity}
+                value={displayData?.turbidity?.toFixed(1) ?? "--"}
                 unit="NTU"
                 dataKey="turbidity"
                 chartData={chartData}
               />
+
               <Card
                 title="pH Level"
-                value={latest.ph}
+                value={displayData?.ph?.toFixed(2) ?? "--"}
                 unit="pH"
                 dataKey="ph"
                 chartData={chartData}
@@ -103,30 +140,26 @@ export default function App() {
             </div>
 
             <div className="main-charts">
-              <Chart chartData={chartData} type="combined" />
+              <Chart chartData={chartData} />
             </div>
 
-            <DashboardExtra />
+            <DashboardExtra latest={displayData} chartData={chartData} />
           </>
         )}
-
-        {/* ANALYTICS */}
+        {/* ================= SETTINGS ================= */}
+        {page === "settings" && <Settings />} {/* ✅ ADDED */}
+        {/* ================= OTHER PAGES ================= */}
         {page === "analytics" && <Analytics />}
-
-        {/* FARMER SUPPORT (UPDATED) */}
+        {page === "alerts" && <Alerts latest={latest} />}
         {page === "support" && (
           <FarmerSupport
-            setPage={setPage} // ✅ NEW
-            setSelectedScheme={setSelectedScheme} // ✅ NEW
+            setPage={setPage}
+            setSelectedScheme={setSelectedScheme}
           />
         )}
-
-        {/* AI INSIGHTS */}
         {page === "ai" && (
           <AIInsights latest={latest} chartData={chartData} wqi={wqi} />
         )}
-
-        {/* ✅ SCHEME DETAILS PAGE */}
         {page === "schemeDetails" && selectedScheme && (
           <SchemeDetails scheme={selectedScheme} setPage={setPage} />
         )}

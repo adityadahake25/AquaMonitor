@@ -11,6 +11,7 @@ import {
 
 import { Thermometer, Droplets, Waves } from "lucide-react";
 import "./Card.css";
+import { useMemo } from "react";
 
 ChartJS.register(
   LineElement,
@@ -22,12 +23,18 @@ ChartJS.register(
 );
 
 export default function Card({ title, value, unit, dataKey, chartData }) {
+  // 🔥 SAFE DATA
+  const safeData = Array.isArray(chartData) ? chartData : [];
+
+  // 🎨 COLOR
   const getColor = () => {
     if (dataKey === "temp") return "#0ea5e9";
     if (dataKey === "ph") return "#22c55e";
     if (dataKey === "turbidity") return "#f59e0b";
+    return "#64748b"; // default
   };
 
+  // 🔥 ICON
   const getIcon = () => {
     if (dataKey === "temp") return <Thermometer size={18} />;
     if (dataKey === "ph") return <Droplets size={18} />;
@@ -36,37 +43,44 @@ export default function Card({ title, value, unit, dataKey, chartData }) {
 
   const color = getColor();
 
-  const data = {
-    labels: chartData.map((_, i) => i),
-    datasets: [
-      {
-        data: chartData.map((d) => d[dataKey]),
-        borderColor: color,
-        tension: 0.4,
-        fill: true,
+  // 🔥 FORMAT VALUE (VERY IMPORTANT)
+  const formattedValue =
+    value !== undefined && value !== null ? Number(value).toFixed(2) : "--";
 
-        // ✅ CLEAN LIGHT GRADIENT
-        backgroundColor: (context) => {
-          const { chart } = context;
-          const { ctx } = chart;
+  // 📊 CHART DATA (MEMOIZED)
+  const data = useMemo(
+    () => ({
+      labels: safeData.map((_, i) => i),
+      datasets: [
+        {
+          data: safeData.map((d) => d[dataKey] ?? 0),
+          borderColor: color,
+          tension: 0.4,
+          fill: true,
 
-          const gradient = ctx.createLinearGradient(0, 0, 0, 90);
+          backgroundColor: (context) => {
+            const { chart } = context;
+            const { ctx } = chart;
 
-          gradient.addColorStop(0, color + "20");
-          gradient.addColorStop(1, color + "00");
+            const gradient = ctx.createLinearGradient(0, 0, 0, 90);
+            gradient.addColorStop(0, color + "20");
+            gradient.addColorStop(1, color + "00");
 
-          return gradient;
+            return gradient;
+          },
+
+          pointRadius: 0,
+          borderWidth: 1.5,
         },
-
-        pointRadius: 0,
-        borderWidth: 1.5,
-      },
-    ],
-  };
+      ],
+    }),
+    [safeData, dataKey, color],
+  );
 
   const options = {
     responsive: true,
     maintainAspectRatio: false,
+    animation: false, // 🔥 smoother realtime
     plugins: {
       legend: { display: false },
       tooltip: {
@@ -100,12 +114,17 @@ export default function Card({ title, value, unit, dataKey, chartData }) {
         <span className="dot" style={{ background: color }}></span>
       </div>
 
+      {/* 🔥 FIXED VALUE DISPLAY */}
       <div className="card-value">
-        {value} <span>{unit}</span>
+        {formattedValue} <span>{unit}</span>
       </div>
 
       <div className="mini-chart">
-        <Line data={data} options={options} />
+        {safeData.length > 0 ? (
+          <Line data={data} options={options} />
+        ) : (
+          <div style={{ textAlign: "center", fontSize: 12 }}>No Data</div>
+        )}
       </div>
     </div>
   );

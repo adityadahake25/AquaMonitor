@@ -7,7 +7,18 @@ import {
   Droplets,
   Lightbulb,
   ChevronDown,
+  TrendingUp,
+  Activity,
 } from "lucide-react";
+
+/* 🔥 WQI CALCULATION */
+const calculateWQI = (temp, ph, turbidity) => {
+  const tempScore = Math.max(0, 100 - Math.abs(temp - 27) * 5);
+  const phScore = Math.max(0, 100 - Math.abs(ph - 7.5) * 20);
+  const turbScore = Math.max(0, 100 - turbidity * 2);
+
+  return Math.round(tempScore * 0.3 + phScore * 0.3 + turbScore * 0.4);
+};
 
 export default function AISuggestions({ data }) {
   if (!data) return null;
@@ -15,13 +26,52 @@ export default function AISuggestions({ data }) {
   const { ph, temp, turbidity } = data;
   const [showMore, setShowMore] = useState(false);
 
+  const wqi = calculateWQI(temp, ph, turbidity);
+
   const cards = [];
 
-  // 🔴 LOW PH
+  /* 🔥 WQI BASED LOGIC */
+
+  if (wqi >= 80) {
+    cards.push({
+      type: "good",
+      priority: 4,
+      icon: <TrendingUp />,
+      title: "Excellent Water Quality",
+      value: `WQI: ${wqi}`,
+      desc: "Water conditions are ideal for fish growth.",
+      action: "Maintain current conditions.",
+      tip: "Continue regular monitoring.",
+    });
+  } else if (wqi >= 60) {
+    cards.push({
+      type: "warning",
+      priority: 3,
+      icon: <Activity />,
+      title: "Moderate Water Quality",
+      value: `WQI: ${wqi}`,
+      desc: "Water quality is acceptable but needs monitoring.",
+      action: "Slightly adjust feeding and aeration.",
+      tip: "Prevent further degradation.",
+    });
+  } else {
+    cards.push({
+      type: "danger",
+      priority: 5,
+      icon: <AlertTriangle />,
+      title: "Poor Water Quality",
+      value: `WQI: ${wqi}`,
+      desc: "Water is unsafe for aquatic life.",
+      action: "Immediate corrective actions required.",
+      tip: "Check filtration, oxygen, and pH urgently.",
+    });
+  }
+
+  /* 🔴 LOW PH */
   if (ph < 6.5) {
     cards.push({
       type: "danger",
-      priority: 3,
+      priority: 4,
       icon: <AlertTriangle />,
       title: "Low pH Detected",
       value: `pH: ${ph}`,
@@ -29,13 +79,12 @@ export default function AISuggestions({ data }) {
       action: "Add lime to increase pH level.",
       tip: "Ideal pH range is 6.5 – 8.5",
     });
-  }
+  } else if (ph > 8.5) {
 
-  // 🟡 HIGH PH
-  if (ph > 8.5) {
+  /* 🟡 HIGH PH */
     cards.push({
       type: "warning",
-      priority: 2,
+      priority: 3,
       icon: <AlertTriangle />,
       title: "High pH Level",
       value: `pH: ${ph}`,
@@ -43,51 +92,72 @@ export default function AISuggestions({ data }) {
       action: "Add fresh water or buffering agents.",
       tip: "Maintain pH between 6.5 – 8.5",
     });
+  } else {
+
+  /* 🟢 GOOD PH */
+    cards.push({
+      type: "good",
+      priority: 1,
+      icon: <CheckCircle />,
+      title: "pH Level Stable",
+      value: `pH: ${ph}`,
+      desc: "pH is within optimal range.",
+      action: "No action required.",
+      tip: "Maintain current balance.",
+    });
   }
 
-  // 🌡 HIGH TEMP
+  /* 🌡 TEMPERATURE */
   if (temp > 30) {
     cards.push({
       type: "warning",
-      priority: 2,
+      priority: 3,
       icon: <Thermometer />,
       title: "High Temperature",
       value: `Temp: ${temp}°C`,
-      desc: "Water temperature is above optimal range.",
-      action: "Increase aeration and provide shade.",
-      tip: "Optimal temperature: 24–30°C",
+      desc: "Temperature above optimal range.",
+      action: "Increase aeration & provide shade.",
+      tip: "Optimal: 24–30°C",
+    });
+  } else if (temp >= 24 && temp <= 30) {
+    cards.push({
+      type: "good",
+      priority: 1,
+      icon: <CheckCircle />,
+      title: "Temperature Optimal",
+      value: `Temp: ${temp}°C`,
+      desc: "Temperature is ideal for fish.",
+      action: "Maintain current setup.",
+      tip: "Stable temperature improves growth.",
     });
   }
 
-  // 🌊 HIGH TURBIDITY
+  /* 🌊 TURBIDITY */
   if (turbidity > 20) {
     cards.push({
       type: "warning",
-      priority: 1,
+      priority: 2,
       icon: <Droplets />,
       title: "High Turbidity",
-      value: `Turbidity: ${turbidity} NTU`,
-      desc: "Water clarity is poor, which may affect fish.",
-      action: "Check filtration and reduce feeding.",
-      tip: "Keep turbidity below 20 NTU",
+      value: `Turbidity: ${turbidity}`,
+      desc: "Water clarity is poor.",
+      action: "Improve filtration & reduce feed.",
+      tip: "Keep below 20 NTU",
     });
-  }
-
-  // ✅ GOOD STATE
-  if (cards.length === 0) {
+  } else {
     cards.push({
       type: "good",
-      priority: 0,
+      priority: 1,
       icon: <CheckCircle />,
-      title: "All Parameters Optimal",
-      value: "",
-      desc: "All water parameters are within ideal range.",
-      action: "Keep monitoring regularly.",
-      tip: "Maintain stable environment for fish growth.",
+      title: "Water Clear",
+      value: `Turbidity: ${turbidity}`,
+      desc: "Water clarity is good.",
+      action: "No action required.",
+      tip: "Clear water supports fish health.",
     });
   }
 
-  // 🔥 SORT BY PRIORITY
+  /* 🔥 SORT */
   const sorted = cards.sort((a, b) => b.priority - a.priority);
 
   const mainCards = sorted.slice(0, 2);
@@ -106,7 +176,7 @@ export default function AISuggestions({ data }) {
 
       <div className="divider-main"></div>
 
-      {/* MAIN GRID */}
+      {/* MAIN CARDS */}
       <div className="ai-grid">
         {mainCards.map((c, i) => (
           <div key={i} className={`ai-card ${c.type}`}>
@@ -131,7 +201,7 @@ export default function AISuggestions({ data }) {
         ))}
       </div>
 
-      {/* MORE SECTION */}
+      {/* MORE */}
       {extraCards.length > 0 && (
         <div className="more-section">
           <button onClick={() => setShowMore(!showMore)}>

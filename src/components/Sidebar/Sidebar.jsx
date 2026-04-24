@@ -9,7 +9,7 @@ import {
 import "./Sidebar.css";
 import logo from "../../assets/aquamonitor_logo.png";
 
-export default function Sidebar({ setPage, activePage }) {
+export default function Sidebar({ setPage, activePage, alertCount = 0 }) {
   return (
     <div className="sidebar">
       <div>
@@ -25,26 +25,25 @@ export default function Sidebar({ setPage, activePage }) {
 
         {/* MENU */}
         <div className="menu">
+          {/* DASHBOARD */}
           <div
-            className={`menu-item ${
-              activePage === "dashboard" ? "active" : ""
-            }`}
+            className={`menu-item ${activePage === "dashboard" ? "active" : ""}`}
             onClick={() => setPage("dashboard")}
           >
             <LayoutDashboard size={18} />
             Dashboard
           </div>
 
+          {/* ANALYTICS */}
           <div
-            className={`menu-item ${
-              activePage === "analytics" ? "active" : ""
-            }`}
+            className={`menu-item ${activePage === "analytics" ? "active" : ""}`}
             onClick={() => setPage("analytics")}
           >
             <BarChart2 size={18} />
             Analytics
           </div>
 
+          {/* AI */}
           <div
             className={`menu-item ${activePage === "ai" ? "active" : ""}`}
             onClick={() => setPage("ai")}
@@ -53,6 +52,7 @@ export default function Sidebar({ setPage, activePage }) {
             AI Insights
           </div>
 
+          {/* SUPPORT */}
           <div
             className={`menu-item ${activePage === "support" ? "active" : ""}`}
             onClick={() => setPage("support")}
@@ -61,12 +61,22 @@ export default function Sidebar({ setPage, activePage }) {
             Farmer Support
           </div>
 
-          <div className="menu-item">
+          {/* 🔥 ALERTS (FIXED) */}
+          <div
+            className={`menu-item ${activePage === "alerts" ? "active" : ""}`}
+            onClick={() => setPage("alerts")}
+          >
             <Bell size={18} />
             Alerts
+            {/* 🔴 BADGE */}
+            {alertCount > 0 && <span className="badge">{alertCount}</span>}
           </div>
 
-          <div className="menu-item">
+          {/* SETTINGS */}
+          <div
+            className={`menu-item ${activePage === "settings" ? "active" : ""}`}
+            onClick={() => setPage("settings")}
+          >
             <Settings size={18} />
             Settings
           </div>

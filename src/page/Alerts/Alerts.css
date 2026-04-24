@@ -1,0 +1,157 @@
+.alerts-page {
+  padding: 28px;
+}
+
+/* HEADER */
+.alerts-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.alerts-header h2 {
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.alerts-header p {
+  color: #6b7280;
+  font-size: 14px;
+}
+
+/* STATS */
+.alert-stats {
+  display: flex;
+  gap: 10px;
+}
+
+.stat {
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.stat.red {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.stat.yellow {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+/* FILTER */
+.filter-bar {
+  margin: 20px 0;
+  display: flex;
+  gap: 10px;
+}
+
+.filter-bar button {
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  background: white;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.filter-bar button.active {
+  background: #3b82f6;
+  color: white;
+}
+
+/* LIST */
+.alerts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* CARD */
+.alert-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 16px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  transition: 0.25s;
+}
+
+.alert-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* TYPES */
+.alert-card.critical {
+  border-left: 6px solid #ef4444;
+}
+
+.alert-card.warning {
+  border-left: 6px solid #f59e0b;
+}
+
+/* ICON */
+.alert-icon {
+  background: #f3f4f6;
+  padding: 10px;
+  border-radius: 12px;
+}
+
+/* CONTENT */
+.alert-content {
+  flex: 1;
+}
+
+.alert-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.alert-content h4 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.alert-content p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+/* TAG */
+.tag {
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.tag.critical {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.tag.warning {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+/* TIME */
+.alert-time {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+/* EMPTY */
+.empty-box {
+  text-align: center;
+  padding: 60px;
+  color: #6b7280;
+}

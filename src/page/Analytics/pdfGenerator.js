@@ -2,12 +2,27 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import html2canvas from "html2canvas";
 
-// 🔥 WQI FUNCTION
-const calculateWQI = (t, p, turb) => {
-  return Math.round((t + p * 10 + turb / 2) / 3);
+/* 🔥 CORRECT WQI (MATCH DASHBOARD) */
+const calculateWQI = (temp, ph, turbidity) => {
+  const tempScore = Math.max(0, 100 - Math.abs(temp - 27) * 5);
+  const phScore = Math.max(0, 100 - Math.abs(ph - 7.5) * 20);
+  const turbScore = Math.max(0, 100 - turbidity * 2);
+
+  return Math.round(tempScore * 0.3 + phScore * 0.3 + turbScore * 0.4);
 };
 
-// 🔥 MAIN FUNCTION
+/* 🔥 STATUS */
+const getStatus = (wqi) => {
+  if (wqi >= 75) return "Good";
+  if (wqi >= 50) return "Moderate";
+  return "Poor";
+};
+
+/* 🔥 SAFE AVG */
+const avg = (arr) =>
+  arr.length ? (arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(2) : 0;
+
+/* 🔥 MAIN FUNCTION */
 export const generatePDFReport = async ({
   labels,
   temp,
@@ -21,7 +36,7 @@ export const generatePDFReport = async ({
 
   const today = new Date().toLocaleString();
 
-  // 🔷 HEADER
+  /* ================= HEADER ================= */
   pdf.setFillColor(14, 165, 233);
   pdf.rect(0, 0, 210, 22, "F");
 
@@ -29,45 +44,45 @@ export const generatePDFReport = async ({
   pdf.setFontSize(16);
   pdf.text("AquaMonitor Water Quality Report", 14, 14);
 
-  // RESET
   pdf.setTextColor(0, 0, 0);
   pdf.setFontSize(10);
   pdf.text(`Generated: ${today}`, 14, 30);
   pdf.text(`Range: Last ${range} Days`, 14, 35);
 
-  // 🔷 TABLE DATA
+  /* ================= TABLE ================= */
   const tableData = labels.map((label, i) => {
     const t = Number(temp[i].toFixed(1));
     const turb = Number(turbidity[i].toFixed(1));
-    const p = Number(ph[i].toFixed(1));
+    const p = Number(ph[i].toFixed(2));
 
     const wqi = calculateWQI(t, p, turb);
+    const status = getStatus(wqi);
 
-    let status = "Good";
-    if (wqi < 60) status = "Poor";
-    else if (wqi < 75) status = "Moderate";
-
-    return [label, t, p, turb, wqi, status];
+    return [label, `${t} °C`, `${p}`, `${turb} NTU`, wqi, status];
   });
 
-  // 🔷 TABLE (AUTO PAGE BREAK FIXED)
   autoTable(pdf, {
     startY: 45,
     head: [["Day", "Temp", "pH", "Turbidity", "WQI", "Status"]],
     body: tableData,
     theme: "grid",
+
     styles: {
       halign: "center",
       fontSize: 9,
       cellPadding: 2,
     },
+
     headStyles: {
       fillColor: [14, 165, 233],
       textColor: 255,
+      fontStyle: "bold",
     },
+
     alternateRowStyles: {
       fillColor: [240, 249, 255],
     },
+
     didParseCell: (data) => {
       if (data.column.index === 5) {
         if (data.cell.raw === "Good")
@@ -77,37 +92,44 @@ export const generatePDFReport = async ({
         else data.cell.styles.textColor = [239, 68, 68];
       }
     },
+
     margin: { top: 45 },
   });
 
-  // 🔷 SUMMARY
-  const avg = (arr) => (arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(2);
-
+  /* ================= SUMMARY ================= */
   let y = pdf.lastAutoTable.finalY + 8;
 
-  // IF NO SPACE → NEW PAGE
   if (y > pageHeight - 40) {
     pdf.addPage();
     y = 20;
   }
 
+  const avgTemp = avg(temp);
+  const avgTurb = avg(turbidity);
+  const avgPh = avg(ph);
+
+  const avgWQI = calculateWQI(avgTemp, avgPh, avgTurb);
+  const overallStatus = getStatus(avgWQI);
+
   pdf.setFontSize(12);
   pdf.setTextColor(14, 165, 233);
   pdf.text("Summary", 14, y);
 
-  pdf.setTextColor(0, 0, 0);
   y += 6;
-
   pdf.setFontSize(10);
-  pdf.text(`Avg Temp: ${avg(temp)} °C`, 14, y);
+  pdf.setTextColor(0, 0, 0);
+
+  pdf.text(`Avg Temperature: ${avgTemp} °C`, 14, y);
   y += 5;
-  pdf.text(`Avg Turbidity: ${avg(turbidity)} NTU`, 14, y);
+  pdf.text(`Avg Turbidity: ${avgTurb} NTU`, 14, y);
   y += 5;
-  pdf.text(`Avg pH: ${avg(ph)}`, 14, y);
+  pdf.text(`Avg pH: ${avgPh}`, 14, y);
+  y += 5;
+  pdf.text(`Overall WQI: ${avgWQI} (${overallStatus})`, 14, y);
 
   y += 10;
 
-  // 🔷 GRAPH (FIXED PROPER RATIO)
+  /* ================= GRAPH ================= */
   const canvas = await html2canvas(exportRef.current, {
     scale: 2,
     useCORS: true,
@@ -116,24 +138,33 @@ export const generatePDFReport = async ({
 
   const img = canvas.toDataURL("image/png");
 
-  // 📐 Maintain aspect ratio
   const imgWidth = 180;
   const imgHeight = (canvas.height * imgWidth) / canvas.width;
 
-  // IF NOT FIT → NEW PAGE
   if (y + imgHeight > pageHeight - 10) {
     pdf.addPage();
     y = 20;
   }
 
   pdf.setFontSize(12);
-  pdf.setTextColor(0, 0, 0);
   pdf.text("Graphical Analysis", 14, y);
 
   y += 5;
 
   pdf.addImage(img, "PNG", 10, y, imgWidth, imgHeight);
 
-  // 🔷 SAVE
+  /* ================= FOOTER ================= */
+  const pageCount = pdf.internal.getNumberOfPages();
+
+  for (let i = 1; i <= pageCount; i++) {
+    pdf.setPage(i);
+    pdf.setFontSize(8);
+    pdf.setTextColor(150);
+    pdf.text(`AquaMonitor • Page ${i} of ${pageCount}`, 105, pageHeight - 5, {
+      align: "center",
+    });
+  }
+
+  /* ================= SAVE ================= */
   pdf.save(`AquaMonitor_Report_${range}D.pdf`);
 };

@@ -20,65 +20,69 @@ ChartJS.register(
   Tooltip,
 );
 
-export default function ChartComponent({ chartData, type }) {
+export default function ChartComponent({ chartData }) {
   if (!chartData || chartData.length === 0) {
     return <div className="chart-box">No Data</div>;
   }
 
   const labels = chartData.map((_, i) => i);
 
-  const tempValues = chartData.map((d) => d.temp);
-  const phValues = chartData.map((d) => d.ph);
-  const turbValues = chartData.map((d) => d.turbidity);
-
-  const getRange = (arr, padding = 1) => {
+  /* 🔥 DYNAMIC RANGE FUNCTION */
+  const getRange = (arr, padding = 0.5) => {
     const min = Math.min(...arr);
     const max = Math.max(...arr);
-    return [min - padding, max + padding];
+
+    return {
+      min: min - padding,
+      max: max + padding,
+    };
   };
 
-  const datasets =
-    type === "combined"
-      ? [
-          // 🟠 TURBIDITY (BACKGROUND)
-          {
-            label: "Turbidity",
-            data: turbValues,
-            borderColor: "#f59e0b",
-            borderWidth: 2,
-            tension: 0.4,
-            yAxisID: "yTurb",
-            pointRadius: 0,
-            order: 1,
-          },
+  /* 🔥 EXTRACT DATA */
+  const tempData = chartData.map((d) => d.temp);
+  const turbData = chartData.map((d) => d.turbidity);
+  const phData = chartData.map((d) => d.ph);
 
-          // 🔵 TEMPERATURE (PRIMARY)
-          {
-            label: "Temperature",
-            data: tempValues,
-            borderColor: "#0ea5e9",
-            borderWidth: 3, // 🔥 focus
-            tension: 0.4,
-            yAxisID: "yTemp",
-            pointRadius: 0,
-            order: 2,
-          },
+  /* 🔥 GET DYNAMIC RANGES */
+  const tempRange = getRange(tempData, 0.3);
+  const turbRange = getRange(turbData, 20);
+  const phRange = getRange(phData, 0.2);
 
-          // 🟢 PH (TOP + SHARP)
-          {
-            label: "pH",
-            data: phValues,
-            borderColor: "#22c55e",
-            borderWidth: 2.5,
-            tension: 0.4,
-            yAxisID: "yPH",
-            pointRadius: 0,
-            order: 3,
-          },
-        ]
-      : [];
-
-  const data = { labels, datasets };
+  const data = {
+    labels,
+    datasets: [
+      {
+        label: "Turbidity",
+        data: turbData,
+        borderColor: "#f59e0b",
+        yAxisID: "y1",
+        tension: 0.4,
+        fill: false,
+        pointRadius: 0,
+        borderWidth: 2,
+      },
+      {
+        label: "Temperature",
+        data: tempData,
+        borderColor: "#0ea5e9",
+        yAxisID: "y",
+        tension: 0.4,
+        fill: false,
+        pointRadius: 0,
+        borderWidth: 2,
+      },
+      {
+        label: "pH",
+        data: phData,
+        borderColor: "#22c55e",
+        yAxisID: "y2",
+        tension: 0.4,
+        fill: false,
+        pointRadius: 0,
+        borderWidth: 2,
+      },
+    ],
+  };
 
   const options = {
     responsive: true,
@@ -94,56 +98,88 @@ export default function ChartComponent({ chartData, type }) {
         position: "top",
         labels: {
           usePointStyle: true,
+          pointStyle: "circle",
+          boxWidth: 8,
+          padding: 15,
+          color: "#6b7280",
+          font: {
+            size: 12,
+            weight: "500",
+          },
         },
       },
+
       tooltip: {
         backgroundColor: "#111827",
         titleColor: "#fff",
         bodyColor: "#fff",
+        padding: 8,
+        cornerRadius: 6,
       },
     },
 
     scales: {
       x: {
-        grid: { color: "#f1f5f9" },
+        grid: {
+          color: "rgba(0,0,0,0.04)",
+        },
+        ticks: {
+          color: "#9ca3af",
+        },
       },
 
-      /* 🔵 TEMPERATURE (LEFT) */
-      yTemp: {
+      /* 🌡 TEMPERATURE */
+      y: {
         position: "left",
-        min: getRange(tempValues)[0],
-        max: getRange(tempValues)[1],
-        ticks: { color: "#0ea5e9" },
+        min: tempRange.min,
+        max: tempRange.max,
         title: {
           display: true,
           text: "Temp (°C)",
+          color: "#6b7280",
+        },
+        grid: {
+          color: "rgba(0,0,0,0.04)",
+        },
+        ticks: {
+          color: "#0ea5e9",
         },
       },
 
-      /* 🟠 TURBIDITY (RIGHT) */
-      yTurb: {
+      /* 🌊 TURBIDITY */
+      y1: {
         position: "right",
-        min: 0,
-        max: Math.max(...turbValues) + 50,
-        ticks: { color: "#f59e0b" },
-        grid: { drawOnChartArea: false },
+        min: turbRange.min,
+        max: turbRange.max,
         title: {
           display: true,
           text: "NTU",
+          color: "#6b7280",
+        },
+        grid: {
+          drawOnChartArea: false,
+        },
+        ticks: {
+          color: "#f59e0b",
         },
       },
 
-      /* 🟢 PH (RIGHT OFFSET) */
-      yPH: {
+      /* 💧 pH */
+      y2: {
         position: "right",
         offset: true,
-        min: getRange(phValues, 0.3)[0],
-        max: getRange(phValues, 0.3)[1],
-        ticks: { color: "#22c55e" },
-        grid: { drawOnChartArea: false },
+        min: phRange.min,
+        max: phRange.max,
         title: {
           display: true,
           text: "pH",
+          color: "#6b7280",
+        },
+        grid: {
+          drawOnChartArea: false,
+        },
+        ticks: {
+          color: "#22c55e",
         },
       },
     },

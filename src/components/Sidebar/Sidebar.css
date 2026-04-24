@@ -90,3 +90,13 @@
   text-align: center;
   margin-top: 20px;
 }
+
+/* ALERT BADGE */
+.badge {
+  margin-left: auto;
+  background: #ef4444;
+  color: white;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 10px;
+}
